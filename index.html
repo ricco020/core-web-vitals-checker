@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Core Web Vitals Checker - rate LCP, INP & CLS</title>
+<meta name="description" content="Check whether your page passes Google's Core Web Vitals. Enter LCP, INP and CLS to rate them against the official thresholds. Runs in the browser." />
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; max-width: 720px; margin: 0 auto; padding: 32px 18px; color: #14141a; line-height: 1.55; }
+  h1 { font-size: 1.7rem; }
+  a { color: #0d9488; }
+  .field { padding: 14px; border: 1px solid #d7dbe2; border-radius: 12px; margin-bottom: 12px; }
+  .field label { font-weight: 600; display: block; }
+  .hint { font-size: 13px; opacity: .7; margin: 2px 0 8px; }
+  input { font-size: 15px; padding: 8px 10px; border: 1px solid #cfd3da; border-radius: 8px; width: 160px; }
+  .badge { display: inline-block; margin-left: 8px; padding: 3px 10px; border-radius: 999px; color: #fff; font-size: 13px; font-weight: 600; }
+  .verdict { margin-top: 18px; padding: 14px; border-radius: 12px; font-weight: 700; }
+  .thr { font-size: 12.5px; opacity: .7; margin-top: 6px; }
+  footer { margin-top: 30px; font-size: 13px; opacity: .8; }
+</style>
+</head>
+<body>
+  <h1>Core Web Vitals checker</h1>
+  <p>Enter your LCP, INP and CLS to see whether your page passes Google's Core Web Vitals, rated against the official <em>good / needs-improvement / poor</em> thresholds (75th percentile).</p>
+
+  <div class="field">
+    <label for="lcp">LCP - Largest Contentful Paint (seconds)</label>
+    <div class="hint">Loading: how fast the main content appears.</div>
+    <input id="lcp" type="number" step="0.1" min="0" value="2.4" /><span id="b-lcp" class="badge"></span>
+    <div class="thr">Good <= 2.5s / Needs improvement <= 4.0s / Poor > 4.0s</div>
+  </div>
+  <div class="field">
+    <label for="inp">INP - Interaction to Next Paint (milliseconds)</label>
+    <div class="hint">Interactivity: how fast the page responds to input.</div>
+    <input id="inp" type="number" step="1" min="0" value="180" /><span id="b-inp" class="badge"></span>
+    <div class="thr">Good <= 200ms / Needs improvement <= 500ms / Poor > 500ms</div>
+  </div>
+  <div class="field">
+    <label for="cls">CLS - Cumulative Layout Shift</label>
+    <div class="hint">Visual stability: how much the layout shifts.</div>
+    <input id="cls" type="number" step="0.01" min="0" value="0.08" /><span id="b-cls" class="badge"></span>
+    <div class="thr">Good <= 0.1 / Needs improvement <= 0.25 / Poor > 0.25</div>
+  </div>
+
+  <div class="verdict" id="verdict"></div>
+
+  <footer>
+    Multilingual hosted version: <a href="https://vuetelemetry.com/web-vitals-checker">vuetelemetry.com/web-vitals-checker</a>. Open source (MIT). Thresholds: Google web.dev.
+  </footer>
+
+<script>
+  var T = { lcp: { good: 2.5, ni: 4.0 }, inp: { good: 200, ni: 500 }, cls: { good: 0.1, ni: 0.25 } };
+  var COLORS = { good: '#10b981', ni: '#f59e0b', poor: '#ef4444' };
+  var LABEL = { good: 'Good', ni: 'Needs improvement', poor: 'Poor' };
+  function rate(m, v){ if(v===''||isNaN(+v)) return null; v=+v; if(v<=T[m].good) return 'good'; if(v<=T[m].ni) return 'ni'; return 'poor'; }
+  function upd(){
+    var r = {};
+    ['lcp','inp','cls'].forEach(function(m){
+      var v = document.getElementById(m).value, k = rate(m, v); r[m] = k;
+      var b = document.getElementById('b-'+m);
+      if(k){ b.textContent = LABEL[k]; b.style.background = COLORS[k]; } else { b.textContent=''; b.style.background='transparent'; }
+    });
+    var el = document.getElementById('verdict');
+    if(r.lcp && r.inp && r.cls){
+      var pass = r.lcp==='good' && r.inp==='good' && r.cls==='good';
+      el.textContent = pass ? 'Passes Core Web Vitals - all three metrics are good.' : 'Does not pass yet - all three must be good.';
+      el.style.background = pass ? '#ecfdf5' : '#fef2f2';
+      el.style.color = pass ? '#047857' : '#b91c1c';
+    } else { el.textContent=''; el.style.background='transparent'; }
+  }
+  ['lcp','inp','cls'].forEach(function(m){ document.getElementById(m).addEventListener('input', upd); });
+  upd();
+</script>
+</body>
+</html>
